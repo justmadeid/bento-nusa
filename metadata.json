@@ -1,0 +1,8 @@
+{
+  "name": "LokaRasa SPKC — Simulasi Ekspansi Restoran Hybrid AHP-TOPSIS & AHP-SAW",
+  "description": "Sistem Pendukung Keputusan Cerdas interaktif untuk menentukan lokasi cabang baru restoran mahasiswa menggunakan komparasi metode Hybrid AHP-TOPSIS, AHP-SAW, Google Maps Street View 360°, dan visualisasi koridor 3D.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

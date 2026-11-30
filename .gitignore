@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Local caches and generated working files
+.aistudio/
+.gmp_cache/
+tmp/
+__pycache__/
+*.pyc

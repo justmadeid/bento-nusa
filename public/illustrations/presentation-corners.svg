@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <!-- Quiet culinary and neighborhood illustrations around a clear reading area. -->
+  <g stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".19">
+    <circle cx="1490" cy="120" r="118" fill="#fef3c7" fill-opacity=".55" stroke="none"/>
+    <g transform="translate(1370 45) rotate(12 100 90)">
+      <rect x="20" y="35" width="190" height="125" rx="22"/>
+      <rect x="30" y="45" width="170" height="105" rx="15"/>
+      <path d="M135 45v105M30 100h105"/>
+      <path d="M51 76c12-20 50-20 62 0M58 80l5-7m12 7 5-8m13 8 5-7"/>
+      <path d="m48 117 14 18 13-18 14 18 13-18 14 18"/>
+      <circle cx="167" cy="75" r="16"/><path d="M151 123c-7-22 13-30 17-13 11-19 28-5 15 13-7 9-23 9-32 0Z"/>
+      <path d="M45 10 215 0M47 18 218 10"/>
+    </g>
+    <path d="M-20 176c60-55 88 48 135 4s59-23 81-43" stroke-dasharray="5 10"/>
+    <g transform="translate(100 90)"><path d="M0 18a18 18 0 1 1 36 0c0 15-18 34-18 34S0 33 0 18Z"/><circle cx="18" cy="18" r="6"/></g>
+    <circle cx="62" cy="65" r="4"/><path d="M270 64v12m-6-6h12"/>
+  </g>
+  <g stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".16">
+    <circle cx="70" cy="900" r="160" fill="#ccfbf1" fill-opacity=".4" stroke="none"/>
+    <g transform="translate(-22 751)">
+      <path d="M40 195V78h174v117M25 195h206"/>
+      <path d="m29 78 16-39h163l17 39M29 78c0 19 28 19 28 0 0 19 28 19 28 0 0 19 28 19 28 0 0 19 28 19 28 0 0 19 28 19 28 0 0 19 28 19 28 0 0 19 28 19 28 0"/>
+      <path d="m60 39-3 39m29-39-1 39m28-39v39m28-39v39m27-39 1 39m26-39 2 39"/>
+      <rect x="79" y="8" width="95" height="31" rx="4"/>
+      <path d="M95 22h64M59 117h63v48H59zM143 195v-78h51v78m-13-39v12"/>
+      <path d="M249 195v-35m0 13c-27 0-24-29-24-29 24 0 24 29 24 29Zm0-8c25 0 23-26 23-26-23 0-23 26-23 26Z"/>
+    </g>
+    <path d="M280 966c77-89 100 30 183-31" stroke-dasharray="5 10"/>
+    <g transform="translate(1440 805) rotate(-8)">
+      <path d="M0 45h136c-8 47-30 65-68 65S9 92 0 45Zm-6 0h148M42 110v8h52v-8M40 25c-15-16 14-20 0-36m28 36c-15-16 14-20 0-36m28 36c-15-16 14-20 0-36"/>
+      <path d="m91 25 62-69m-49 72 60-65"/>
+    </g>
+    <circle cx="1350" cy="949" r="5"/><path d="M1300 866v14m-7-7h14"/>
+  </g>
+</svg>
