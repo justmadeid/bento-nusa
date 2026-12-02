@@ -1,0 +1,9 @@
+node_modules
+.git
+.env*
+!.env.example
+dist
+materi
+docs
+.aistudio
+.gmp_cache

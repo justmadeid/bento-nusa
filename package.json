@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/engine/dss.test.ts",
+    "test": "tsx --test src/engine/dss.test.ts src/components/CalculationGuide.test.tsx",
     "contoh:hitung": "tsx scripts/hitung-latihan.ts"
   },
   "dependencies": {

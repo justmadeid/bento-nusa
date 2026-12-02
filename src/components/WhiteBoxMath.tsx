@@ -8,6 +8,8 @@ import type {
   TOPSISResult,
   WeightMode,
 } from '../types/dss';
+import {ExplainNumber} from './ExplainNumber';
+import {CalculationGuide} from './CalculationGuide';
 import {formatSaatyRatio} from '../engine/dss';
 
 interface WhiteBoxMathProps {
@@ -19,6 +21,8 @@ interface WhiteBoxMathProps {
   weightMode: WeightMode;
   activeWeights: Record<string, number>;
 }
+
+const f = (v: number) => v.toLocaleString('id-ID', {maximumFractionDigits: 6});
 
 type MathSection = 'ahp' | 'saw' | 'topsis';
 
@@ -96,6 +100,21 @@ export function WhiteBoxMath({
         </div>
       </div>
 
+      <p className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">Klik angka bergaris titik di tabel untuk melihat asal data, rumus, dan langkah hitungnya.</p>
+      <details className="rounded-xl border border-slate-200 bg-white p-4">
+      <summary className="cursor-pointer text-sm font-semibold text-slate-700">Buka panduan perhitungan lengkap</summary>
+      <div className="mt-4"><CalculationGuide
+        section={section}
+        criteria={criteria}
+        candidates={candidates}
+        ahpResult={ahpResult}
+        sawResult={sawResult}
+        topsisResult={topsisResult}
+        weightMode={weightMode}
+        activeWeights={activeWeights}
+      /></div>
+      </details>
+
       {/* SECTION 1: AHP */}
       {section === 'ahp' && (
         <div className="space-y-6">
@@ -111,7 +130,7 @@ export function WhiteBoxMath({
           {/* Consistency Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="text-xs text-slate-500">Eigenvalue (λ max)</div>
+              <div className="text-xs text-slate-500">Estimasi eigenvalue (λ max)</div>
               <div className="text-xl font-bold font-mono-tabular text-slate-900 mt-1">
                 {ahpResult.lambdaMax.toFixed(4)}
               </div>
@@ -182,7 +201,7 @@ export function WhiteBoxMath({
                       </td>
                       {activeCriteria.map((colC, cIdx) => (
                         <td key={colC.id} className="py-2.5 px-4 text-slate-700">
-                          {formatSaatyRatio(ahpResult.matrix[rIdx]?.[cIdx] ?? 1)}
+                          <ExplainNumber title={`Perbandingan ${rowC.code} terhadap ${colC.code}`} formula="aᵢᵢ = 1; aⱼᵢ = 1 / aᵢⱼ" calculation={rIdx === cIdx ? 'Kriteria dibanding dirinya sendiri selalu bernilai 1 (sama penting).' : `Nilai ${f(ahpResult.matrix[rIdx][cIdx])} berasal dari penilaian pasangan atau preset pada menu Bobot AHP. Nilai > 1 mengutamakan ${rowC.code}; nilai < 1 mengutamakan ${colC.code}. Pasangan terbalik = 1 / ${f(ahpResult.matrix[rIdx][cIdx])} = ${f(ahpResult.matrix[cIdx][rIdx])}.`} note="Ini input penilaian kepentingan, bukan hasil perhitungan data ruko.">{formatSaatyRatio(ahpResult.matrix[rIdx]?.[cIdx] ?? 1)}</ExplainNumber>
                         </td>
                       ))}
                     </tr>
@@ -191,7 +210,7 @@ export function WhiteBoxMath({
                     <td className="py-2.5 px-4 text-left">Jumlah Kolom</td>
                     {ahpResult.columnSums.map((sum, idx) => (
                       <td key={activeCriteria[idx]?.id ?? idx} className="py-2.5 px-4">
-                        {sum.toFixed(3)}
+                        <ExplainNumber title={`Jumlah kolom ${activeCriteria[idx]?.code}`} formula="sⱼ = Σᵢ aᵢⱼ" calculation={`${ahpResult.matrix.map(r => f(r[idx])).join(' + ')} = ${f(sum)}. Semua nilai dalam kolom ini dijumlahkan.`}>{sum.toFixed(3)}</ExplainNumber>
                       </td>
                     ))}
                   </tr>
@@ -229,14 +248,16 @@ export function WhiteBoxMath({
                       </td>
                       {activeCriteria.map((colC, cIdx) => (
                         <td key={colC.id} className="py-2.5 px-4 text-slate-600">
-                          {(ahpResult.normalizedMatrix[rIdx]?.[cIdx] ?? 0).toFixed(4)}
+                          <ExplainNumber title={`Normalisasi AHP ${rowC.code}, ${colC.code}`} formula="Nᵢⱼ = aᵢⱼ / sⱼ" calculation={`Nilai pasangan ${f(ahpResult.matrix[rIdx][cIdx])} dibagi jumlah kolom ${colC.code} (${f(ahpResult.columnSums[cIdx])}).
+${f(ahpResult.matrix[rIdx][cIdx])} / ${f(ahpResult.columnSums[cIdx])} = ${f(ahpResult.normalizedMatrix[rIdx][cIdx])}.`}>{(ahpResult.normalizedMatrix[rIdx]?.[cIdx] ?? 0).toFixed(4)}</ExplainNumber>
                         </td>
                       ))}
                       <td className="py-2.5 px-4 font-bold text-amber-700">
-                        {(ahpResult.weightVector[rIdx] ?? 0).toFixed(4)}
+                        <ExplainNumber title={`Bobot AHP ${rowC.code}`} formula="wᵢ = Σⱼ Nᵢⱼ / n" calculation={`Rata-rata baris normalisasi ${rowC.code}:
+(${ahpResult.normalizedMatrix[rIdx].map(f).join(' + ')}) / ${activeCriteria.length} = ${f(ahpResult.weightVector[rIdx])}.`} note="Pendekatan rata-rata baris; bobot dinormalisasi kembali agar totalnya 1.">{(ahpResult.weightVector[rIdx] ?? 0).toFixed(4)}</ExplainNumber>
                       </td>
                       <td className="py-2.5 px-4 font-bold text-slate-900">
-                        {((activeWeights[rowC.id] ?? 0) * 100).toFixed(1)}%
+                        <ExplainNumber title={`Bobot aktif ${rowC.code}`} formula={weightMode === 'quick' ? 'wⱼ = proporsi slider / total proporsi aktif' : 'Persentase = wⱼ AHP × 100%'} calculation={`Bobot yang dipakai SAW dan TOPSIS = ${f(activeWeights[rowC.id] ?? 0)} × 100% = ${f((activeWeights[rowC.id] ?? 0) * 100)}%.`} note={weightMode === 'quick' ? 'Berasal dari slider Mode Cepat, dinormalisasi terhadap kriteria aktif. Jika semua proporsi nol, bobot dibagi rata.' : 'Berasal dari kolom Bobot AHP pada baris ini.'}>{((activeWeights[rowC.id] ?? 0) * 100).toFixed(1)}%</ExplainNumber>
                       </td>
                     </tr>
                   ))}
@@ -276,7 +297,7 @@ export function WhiteBoxMath({
                       </td>
                       {activeCriteria.map((c) => (
                         <td key={c.id} className="py-2.5 px-4 text-slate-700">
-                          {cand.scores[c.id]}
+                          <ExplainNumber title={`Data ${cand.id}, ${c.code}`} formula="xᵢⱼ = nilai input ruko i pada kriteria j" calculation={`${cand.name}: ${c.name} = ${f(cand.scores[c.id])} ${c.unit}. Berasal dari dataset awal atau Edit Nilai pada menu Lokasi & Peta.`} note={`${c.type === 'benefit' ? 'Benefit: makin tinggi makin baik.' : 'Cost: makin rendah makin baik.'} Angka input tidak dihasilkan oleh AHP, SAW, atau TOPSIS.`}>{cand.scores[c.id]}</ExplainNumber>
                         </td>
                       ))}
                     </tr>
@@ -288,8 +309,8 @@ export function WhiteBoxMath({
                       const target = c.type === 'benefit' ? ext?.max : ext?.min;
                       return (
                         <td key={c.id} className="py-2.5 px-4">
-                          {c.type === 'benefit' ? 'max=' : 'min='}
-                          {target}
+                          <ExplainNumber title={`Acuan SAW ${c.code}`} formula={c.type === 'benefit' ? 'Acuan = max(xⱼ)' : 'Acuan = min(xⱼ)'} calculation={`Nilai seluruh ruko: ${candidates.map(r => `${r.id}: ${f(r.scores[c.id])}`).join('; ')}.
+${c.type === 'benefit' ? 'Maksimum' : 'Minimum'} = ${f(target ?? 0)}.`} note="SAW membatasi nilai minimum menjadi 0,000001 untuk menghindari pembagian nol.">{c.type === 'benefit' ? 'max=' : 'min='}{target}</ExplainNumber>
                         </td>
                       );
                     })}
@@ -329,14 +350,15 @@ export function WhiteBoxMath({
                         </td>
                         {activeCriteria.map((c) => (
                           <td key={c.id} className="py-2.5 px-4 text-slate-600">
-                            {(row.normalizedScores[c.id] ?? 0).toFixed(4)}
+                            <ExplainNumber title={`Normalisasi SAW ${row.candidateId}, ${c.code}`} formula={c.type === 'benefit' ? 'rᵢⱼ = xᵢⱼ / max(xⱼ)' : 'rᵢⱼ = min(xⱼ) / xᵢⱼ'} calculation={`${c.type === 'benefit' ? `${f(Math.max(1e-6, cand?.scores[c.id] ?? 1))} / ${f(sawResult.criteriaExtremes[c.id].max)}` : `${f(sawResult.criteriaExtremes[c.id].min)} / ${f(Math.max(1e-6, cand?.scores[c.id] ?? 1))}`} = ${f(row.normalizedScores[c.id])}. Pembanding diambil dari seluruh ruko pada tabel mentah.`} note="Benefit memakai nilai terbesar sebagai pembagi; cost memakai nilai terkecil sebagai pembilang. Nilai nol dibatasi menjadi 0,000001.">{(row.normalizedScores[c.id] ?? 0).toFixed(4)}</ExplainNumber>
                           </td>
                         ))}
                         <td className="py-2.5 px-4 font-bold text-teal-700">
-                          {row.score.toFixed(4)}
+                          <ExplainNumber title={`Skor SAW ${row.candidateId}`} formula="Vᵢ = Σⱼ (wⱼ × rᵢⱼ)" calculation={`${activeCriteria.map(c => `${c.code}: ${f(activeWeights[c.id] ?? 0)} × ${f(row.normalizedScores[c.id])} = ${f(row.weightedScores[c.id])}`).join('\n')}
+Jumlah kontribusi = ${f(row.score)}.`} note="Bobot aktif dikalikan nilai normalisasi tiap kriteria, lalu seluruh kontribusi dijumlahkan.">{row.score.toFixed(4)}</ExplainNumber>
                         </td>
                         <td className="py-2.5 px-4 text-center font-bold text-teal-800">
-                          #{row.rank}
+                          <ExplainNumber title={`Peringkat ${row.candidateId}`} formula="Urutkan skor V dari terbesar ke terkecil" calculation={`${sawResult.rankedRows.map(r => `${r.rank}. ${r.candidateId}: ${f(r.score)}`).join('\n')}`} note="Skor dibandingkan dalam metode yang sama. Skor persis sama saat ini diberi peringkat berurutan mengikuti urutan data.">#{row.rank}</ExplainNumber>
                         </td>
                       </tr>
                     );
@@ -380,7 +402,9 @@ export function WhiteBoxMath({
                         </td>
                         {activeCriteria.map((c) => (
                           <td key={c.id} className="py-2.5 px-4 text-slate-600">
-                            {(row.weightedScores[c.id] ?? 0).toFixed(4)}
+                            <ExplainNumber title={`Nilai Y TOPSIS ${row.candidateId}, ${c.code}`} formula="bⱼ = √Σᵢ xᵢⱼ²; rᵢⱼ = xᵢⱼ / bⱼ; yᵢⱼ = wⱼ × rᵢⱼ" calculation={`Pembagi = √(${candidates.map(r => `${f(r.scores[c.id])}²`).join(' + ')}) = ${f(topsisResult.columnNorms[c.id])}.
+Normalisasi = ${f(cand?.scores[c.id] ?? 0)} / ${f(topsisResult.columnNorms[c.id])} = ${f(row.normalizedScores[c.id])}.
+Bobot aktif × normalisasi = ${f(activeWeights[c.id] ?? 0)} × ${f(row.normalizedScores[c.id])} = ${f(row.weightedScores[c.id])}.`} note="Jika semua nilai kolom nol, pembagi diganti 1.">{(row.weightedScores[c.id] ?? 0).toFixed(4)}</ExplainNumber>
                           </td>
                         ))}
                       </tr>
@@ -392,7 +416,8 @@ export function WhiteBoxMath({
                     </td>
                     {activeCriteria.map((c) => (
                       <td key={c.id} className="py-2.5 px-4">
-                        {(topsisResult.idealPositive[c.id] ?? 0).toFixed(4)}
+                        <ExplainNumber title={`Solusi ideal + ${c.code}`} formula={c.type === 'benefit' ? 'A + = max(yⱼ)' : 'A + = min(yⱼ)'} calculation={`Nilai Y: ${topsisResult.rows.map(r => `${r.candidateId}: ${f(r.weightedScores[c.id])}`).join('; ')}.
+Karena ${c.type}, ambil ${c.type === 'benefit' ? 'maksimum' : 'minimum'} = ${f(topsisResult.idealPositive[c.id])}.`} note="Solusi ideal dibentuk per kriteria; tidak harus berasal dari satu ruko yang sama.">{(topsisResult.idealPositive[c.id] ?? 0).toFixed(4)}</ExplainNumber>
                       </td>
                     ))}
                   </tr>
@@ -402,7 +427,8 @@ export function WhiteBoxMath({
                     </td>
                     {activeCriteria.map((c) => (
                       <td key={c.id} className="py-2.5 px-4">
-                        {(topsisResult.idealNegative[c.id] ?? 0).toFixed(4)}
+                        <ExplainNumber title={`Solusi ideal − ${c.code}`} formula={c.type === 'cost' ? 'A − = max(yⱼ)' : 'A − = min(yⱼ)'} calculation={`Nilai Y: ${topsisResult.rows.map(r => `${r.candidateId}: ${f(r.weightedScores[c.id])}`).join('; ')}.
+Karena ${c.type}, ambil ${c.type === 'cost' ? 'maksimum' : 'minimum'} = ${f(topsisResult.idealNegative[c.id])}.`} note="Solusi ideal dibentuk per kriteria; tidak harus berasal dari satu ruko yang sama.">{(topsisResult.idealNegative[c.id] ?? 0).toFixed(4)}</ExplainNumber>
                       </td>
                     ))}
                   </tr>
@@ -442,16 +468,16 @@ export function WhiteBoxMath({
                           {row.candidateId} · {cand?.name}
                         </td>
                         <td className="py-2.5 px-4 text-slate-700">
-                          {row.distPositive.toFixed(4)}
+                          <ExplainNumber title={`Jarak D + ${row.candidateId}`} formula="D + ᵢ = √Σⱼ (yᵢⱼ − A + ⱼ)²" calculation={`√(${activeCriteria.map(c => `(${f(row.weightedScores[c.id])} − ${f(topsisResult.idealPositive[c.id])})²`).join(' + ')}) = ${f(row.distPositive)}.`} note={`Selisih setiap kriteria dikuadratkan, dijumlahkan, lalu diakar. Urutan kriteria: ${activeCriteria.map(c => c.code).join(', ')}.`}>{row.distPositive.toFixed(4)}</ExplainNumber>
                         </td>
                         <td className="py-2.5 px-4 text-slate-700">
-                          {row.distNegative.toFixed(4)}
+                          <ExplainNumber title={`Jarak D − ${row.candidateId}`} formula="D − ᵢ = √Σⱼ (yᵢⱼ − A − ⱼ)²" calculation={`√(${activeCriteria.map(c => `(${f(row.weightedScores[c.id])} − ${f(topsisResult.idealNegative[c.id])})²`).join(' + ')}) = ${f(row.distNegative)}.`} note={`Selisih setiap kriteria dikuadratkan, dijumlahkan, lalu diakar. Urutan kriteria: ${activeCriteria.map(c => c.code).join(', ')}.`}>{row.distNegative.toFixed(4)}</ExplainNumber>
                         </td>
                         <td className="py-2.5 px-4 font-bold text-blue-700">
-                          {row.score.toFixed(4)}
+                          <ExplainNumber title={`Skor TOPSIS ${row.candidateId}`} formula="Vᵢ = D⁻ᵢ / (D⁺ᵢ + D⁻ᵢ)" calculation={row.distPositive + row.distNegative === 0 ? 'Kedua jarak nol. Aplikasi menetapkan skor 0 karena tidak ada pembeda jarak.' : `${f(row.distNegative)} / (${f(row.distPositive)} + ${f(row.distNegative)}) = ${f(row.score)}.`} note="Skor tinggi menunjukkan lebih dekat ke kondisi terbaik dan lebih jauh dari kondisi terburuk. Ini bukan probabilitas keberhasilan.">{row.score.toFixed(4)}</ExplainNumber>
                         </td>
                         <td className="py-2.5 px-4 text-center font-bold text-blue-800">
-                          #{row.rank}
+                          <ExplainNumber title={`Peringkat ${row.candidateId}`} formula="Urutkan skor V dari terbesar ke terkecil" calculation={`${topsisResult.rankedRows.map(r => `${r.rank}. ${r.candidateId}: ${f(r.score)}`).join('\n')}`} note="Skor dibandingkan dalam metode yang sama. Skor persis sama saat ini diberi peringkat berurutan mengikuti urutan data.">#{row.rank}</ExplainNumber>
                         </td>
                       </tr>
                     );
